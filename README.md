@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Access Governance Console
 
-## Getting Started
+Access Governance Console is a Next.js (App Router) + TypeScript application for enterprise role access request review, risk analysis, approvals, and audit tracking.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS
+- SQLite (`better-sqlite3`)
+- Zod validation
+- Vitest (unit tests)
+
+## Core Features
+
+- Dashboard with request/risk metrics and recent activity
+- Create Request workflow with searchable user/role selection
+- Real-time risk analysis with SoD conflict detection
+- Request detail and AI summary generation (`/api/ai/explain`)
+- Approvals queue and approver decision flow
+- Audit page with filters and JSON export
+
+## Project Structure
+
+- `app/(shell)` - UI pages (`dashboard`, `create`, `approvals`, `audit`, request detail)
+- `app/api` - API routes for requests, dashboard, approvals, audit, AI summary
+- `components/enterprise` - reusable enterprise UI components
+- `lib` - db singleton, risk engine, query helpers
+- `db` - schema + deterministic seed scripts
+
+## Local Setup
+
+1) Install dependencies
+
+```bash
+npm install
+```
+
+2) Initialize database schema
+
+```bash
+npm run db:init
+```
+
+3) Seed realistic deterministic data
+
+```bash
+npm run db:seed
+```
+
+4) Start development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5) Open app
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`http://localhost:3000`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## NPM Scripts
 
-## Learn More
+- `npm run dev` - run Next.js dev server
+- `npm run build` - create production build
+- `npm run start` - run production server
+- `npm run lint` - run ESLint
+- `npm run test` - run unit tests
+- `npm run db:init` - initialize schema in `db/app.db`
+- `npm run db:seed` - seed deterministic sample data
+- `npm run db:reset` - reinitialize and reseed database
 
-To learn more about Next.js, take a look at the following resources:
+## API Overview
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `POST /api/requests/create` - create request and compute risk
+- `POST /api/ai/explain` - generate AI summary for request
+- `POST /api/approvals/decide` - approve/reject a pending request
+- `GET /api/dashboard/summary` - dashboard aggregates
+- `GET /api/approvals/pending` - pending approvals queue
+- `GET /api/audit` - filtered audit dataset
+- `GET /api/raas/*` - user/roles/history/rules helper endpoints
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Notes
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Seed data includes a guaranteed high-risk sample request (`req_0001`) for testing.
+- Data is deterministic, so repeated seeding generates the same dataset shape.
